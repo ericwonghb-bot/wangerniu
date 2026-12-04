@@ -4,3 +4,9 @@ state.json
 state.tmp
 events.csv
 __pycache__/
+
+# csi/ 运行数据（录音、校准、模型、事件记录）
+csi/data/
+csi/calibration.json
+csi/model.json
+csi/csi_events.csv
