@@ -1,0 +1,5 @@
+.idea
+data/
+.codex
+*.egg-info/
+build/
