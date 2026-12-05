@@ -1,0 +1,217 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>自建 DERP 拓扑</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  /* Layout: single reading column; the topology figure is the hero, notes and config follow */
+  :root {
+    --bg: #f5f7f8;
+    --surface: #ffffff;
+    --fg: #17212b;
+    --muted: #5d6b78;
+    --line: #c9d2da;
+    --direct: #13856f;
+    --relay: #c2561a;
+    --code-bg: #e9eef2;
+    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10161c; --surface: #18212a; --fg: #e3e9ee; --muted: #93a1ae; --line: #33414e;
+      --direct: #3cc4a6; --relay: #f08a4b; --code-bg: #1d2731; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10161c; --surface: #18212a; --fg: #e3e9ee; --muted: #93a1ae; --line: #33414e;
+    --direct: #3cc4a6; --relay: #f08a4b; --code-bg: #1d2731; color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.7;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px 64px;
+  }
+  main { max-width: 980px; margin: 0 auto; display: grid; gap: 32px; }
+  header { display: grid; gap: 6px; }
+  h1 { font-size: 1.9rem; margin: 0; text-wrap: balance; letter-spacing: .01em; }
+  .lede { color: var(--muted); margin: 0; max-width: 62ch; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+  .scroll { overflow-x: auto; }
+  svg { display: block; width: 100%; min-width: 640px; height: auto; color: var(--fg); font-family: var(--sans); }
+  figcaption { color: var(--muted); font-size: .9rem; }
+
+  .box { fill: var(--surface); stroke: currentColor; stroke-width: 1.5; }
+  .box-faded { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .pill { fill: var(--code-bg); stroke: var(--line); }
+  .t-title { fill: currentColor; font-size: 15px; font-weight: 700; }
+  .t-sub { fill: var(--muted); font-size: 12px; }
+  .t-mono { fill: currentColor; font-family: var(--mono); font-size: 12px; }
+  .t-muted { fill: var(--muted); font-size: 13px; }
+  .lbl { font-size: 12.5px; font-weight: 500; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+  .lbl-ctrl { fill: var(--muted); }
+  .lbl-direct { fill: var(--direct); }
+  .lbl-relay { fill: var(--relay); }
+  .lbl-stun { fill: var(--muted); }
+  .e-ctrl { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+  .e-direct { stroke: var(--direct); stroke-width: 2.4; stroke-dasharray: 8 6; fill: none; }
+  .e-relay { stroke: var(--relay); stroke-width: 3; fill: none; }
+  .e-stun { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 2 4; fill: none; }
+  .strike { stroke: var(--muted); stroke-width: 1.4; }
+  .m-ctrl, .m-stun { fill: var(--muted); }
+  .m-direct { fill: var(--direct); }
+  .m-relay { fill: var(--relay); }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .step { display: grid; gap: 4px; align-content: start; min-width: 0; }
+  .step b { font-size: .95rem; }
+  .step p { margin: 0; color: var(--muted); font-size: .92rem; }
+  .tag { font-family: var(--mono); font-size: .8rem; font-weight: 600; }
+  .tag.direct { color: var(--direct); }
+  .tag.relay { color: var(--relay); }
+  .tag.ctrl { color: var(--muted); }
+
+  .config { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .config > div { min-width: 0; }
+  pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: .82rem; line-height: 1.6; }
+  .note { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+  code { font-family: var(--mono); font-size: .88em; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  td:first-child { font-family: var(--mono); white-space: nowrap; }
+</style>
+
+<main>
+  <header>
+    <h1>Tailscale 自建 DERP 拓扑</h1>
+    <p class="lede">两台设备先尝试 UDP 直连；打洞失败时，流量改走你自己 VPS 上的 derper，通过 443 端口中继。开启 OmitDefaultRegions 后，官方 DERP 不再参与。</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 960 590" role="img" aria-label="设备 A 和设备 B 都从协调服务器获取 DERP Map；两者先用 STUN 探测公网地址并尝试 WireGuard UDP 直连，失败时经自建 DERP 服务器的 443 端口中继；官方 DERP 区域已被 OmitDefaultRegions 排除。">
+        <defs>
+          <marker id="a-ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-ctrl" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="a-direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="m-direct" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="a-relay" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="m-relay" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="a-stun" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m-stun" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+
+        <!-- Control plane -->
+        <rect class="box" x="360" y="30" width="240" height="74" rx="8"/>
+        <text class="t-title" x="480" y="60" text-anchor="middle">协调服务器</text>
+        <text class="t-sub" x="480" y="82" text-anchor="middle">login.tailscale.com 或 Headscale</text>
+
+        <!-- Official DERP, omitted -->
+        <rect class="box-faded" x="700" y="30" width="220" height="74" rx="8"/>
+        <text class="t-muted" x="810" y="60" text-anchor="middle">官方 DERP 区域</text>
+        <text class="t-mono" x="810" y="84" text-anchor="middle" style="fill: var(--muted)">OmitDefaultRegions: true</text>
+        <line class="strike" x1="712" y1="96" x2="908" y2="38"/>
+
+        <!-- Device A -->
+        <rect class="box" x="40" y="250" width="200" height="90" rx="8"/>
+        <text class="t-title" x="140" y="282" text-anchor="middle">设备 A</text>
+        <text class="t-sub" x="140" y="303" text-anchor="middle">家庭宽带 · NAT 后</text>
+        <text class="t-mono" x="140" y="324" text-anchor="middle">100.64.0.1</text>
+
+        <!-- Device B -->
+        <rect class="box" x="720" y="250" width="200" height="90" rx="8"/>
+        <text class="t-title" x="820" y="282" text-anchor="middle">设备 B</text>
+        <text class="t-sub" x="820" y="303" text-anchor="middle">公司网络 · NAT 后</text>
+        <text class="t-mono" x="820" y="324" text-anchor="middle">100.64.0.2</text>
+
+        <!-- Self-hosted DERP -->
+        <rect class="box" x="320" y="440" width="320" height="124" rx="8"/>
+        <text class="t-title" x="480" y="470" text-anchor="middle">自建 DERP · VPS 公网 IP</text>
+        <text class="t-sub" x="480" y="490" text-anchor="middle">derp.example.com</text>
+        <rect class="pill" x="340" y="506" width="134" height="40" rx="6"/>
+        <text class="t-mono" x="407" y="524" text-anchor="middle">derper</text>
+        <text class="t-sub" x="407" y="539" text-anchor="middle">443/TCP · TLS</text>
+        <rect class="pill" x="486" y="506" width="134" height="40" rx="6"/>
+        <text class="t-mono" x="553" y="524" text-anchor="middle">STUN</text>
+        <text class="t-sub" x="553" y="539" text-anchor="middle">3478/UDP</text>
+
+        <!-- ① control plane -->
+        <line class="e-ctrl" x1="160" y1="250" x2="398" y2="106" marker-end="url(#a-ctrl)"/>
+        <line class="e-ctrl" x1="800" y1="250" x2="562" y2="106" marker-end="url(#a-ctrl)"/>
+        <text class="lbl lbl-ctrl" x="272" y="168" text-anchor="end">① 登录，拉取节点信息和 DERP Map</text>
+
+        <!-- ② STUN -->
+        <line class="e-stun" x1="80" y1="340" x2="486" y2="540" marker-end="url(#a-stun)"/>
+        <line class="e-stun" x1="880" y1="340" x2="622" y2="520" marker-end="url(#a-stun)"/>
+        <text class="lbl lbl-stun" x="196" y="430" text-anchor="end">② STUN 探测公网地址</text>
+
+        <!-- ③ direct -->
+        <line class="e-direct" x1="244" y1="295" x2="716" y2="295" marker-start="url(#a-direct)" marker-end="url(#a-direct)"/>
+        <text class="lbl lbl-direct" x="480" y="282" text-anchor="middle">③ 打洞成功：WireGuard UDP 直连</text>
+
+        <!-- ④ relay -->
+        <line class="e-relay" x1="200" y1="340" x2="370" y2="502" marker-start="url(#a-relay)" marker-end="url(#a-relay)"/>
+        <line class="e-relay" x1="760" y1="340" x2="590" y2="440" marker-start="url(#a-relay)" marker-end="url(#a-relay)"/>
+        <text class="lbl lbl-relay" x="300" y="380" text-anchor="start">④ 打洞失败：经 443 中继</text>
+        <text class="lbl lbl-relay" x="690" y="410" text-anchor="start">加密包原样转发</text>
+      </svg>
+    </div>
+    <figcaption>实线橙色是中继路径，虚线绿色是直连路径。两条路径里的数据都是 WireGuard 端到端加密的，DERP 服务器只转发，看不到内容。</figcaption>
+  </figure>
+
+  <section>
+    <h2>一次连接的过程</h2>
+    <div class="steps">
+      <div class="step"><span class="tag ctrl">① 控制面</span><b>拿到 DERP Map</b><p>客户端登录后，从协调服务器拿到对端公钥和 DERP 列表。OmitDefaultRegions 为 true 时，列表里只剩你的自建节点。</p></div>
+      <div class="step"><span class="tag ctrl">② STUN</span><b>发现自己的公网地址</b><p>客户端向 3478/UDP 发 STUN 请求，得知 NAT 映射后的公网 IP 和端口，交换给对端用于打洞。</p></div>
+      <div class="step"><span class="tag direct">③ 直连</span><b>能打通就直连</b><p>双方 NAT 允许时，WireGuard UDP 包直接互发，延迟最低，不消耗 VPS 流量。<code>tailscale status</code> 显示 direct。</p></div>
+      <div class="step"><span class="tag relay">④ 中继</span><b>打不通就走 DERP</b><p>对称 NAT 或 UDP 被封时，流量经 derper 的 443/TCP 转发。<code>tailscale status</code> 显示 relay "myderp"。</p></div>
+    </div>
+  </section>
+
+  <section class="config">
+    <div>
+      <h2>策略文件里的 derpMap</h2>
+<pre>"derpMap": {
+  "OmitDefaultRegions": true,
+  "Regions": {
+    "900": {
+      "RegionID": 900,
+      "RegionCode": "myderp",
+      "RegionName": "My DERP",
+      "Nodes": [{
+        "Name": "900a",
+        "RegionID": 900,
+        "HostName": "derp.example.com",
+        "DERPPort": 443,
+        "STUNPort": 3478
+      }]
+    }
+  }
+}</pre>
+      <p class="note">RegionID 用 900 以上，避免和官方区域冲突。</p>
+    </div>
+    <div>
+      <h2>VPS 上运行 derper</h2>
+<pre>derper \
+  -hostname derp.example.com \
+  -certmode letsencrypt \
+  -a :443 \
+  -stun -stun-port 3478 \
+  -verify-clients</pre>
+      <p class="note"><code>-verify-clients</code> 要求 VPS 本机也运行 tailscaled 并加入同一 tailnet，防止陌生人白嫖你的中继。</p>
+      <table>
+        <thead><tr><th>端口</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td>443/TCP</td><td>DERP 中继（TLS）</td></tr>
+          <tr><td>80/TCP</td><td>Let's Encrypt 签证书</td></tr>
+          <tr><td>3478/UDP</td><td>STUN</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+</body></html>

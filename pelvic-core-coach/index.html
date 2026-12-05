@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>盆底与核心训练教练</title>
+<style>
+/* VOICE: calm sports-clinic coach, direct and honest
+   IDEA: a physio's training card + a coach's stopwatch
+   PICTURE: big breathing ring timer / live camera skeleton with pass-fail
+   COLOUR and TYPE: deep ink #10181d, field teal #127a74, signal coral #ff6b4a; Noto Sans SC
+   LAYOUT: plan list -> full-screen trainer panel; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f5,#0d1417);--card:light-dark(#fff,#16211f);--ink:light-dark(#10181d,#e8efed);--mut:light-dark(#5b6b6a,#93a6a3);--teal:#127a74;--tl:light-dark(#d9efec,#173a37);--acc:#ff6b4a;--ok:#1d9a5b;--bad:#d64535;--line:light-dark(#dde4e2,#263532)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,-apple-system,"PingFang SC",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:900px;margin:0 auto}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.top{background:var(--teal);color:#fff}.top .mut{color:#cfe9e5}
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px}
+.weeks button{flex:none;min-width:44px;height:44px;border-radius:22px;border:1px solid #ffffff55;background:transparent;color:#fff;font:600 15px inherit;font-family:inherit}
+.weeks button.on{background:#fff;color:var(--teal)}
+.ex{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;width:100%;text-align:left;color:inherit;font:inherit}
+.ex:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--tl);display:grid;place-items:center;color:var(--teal);font-weight:700}
+.ex b{display:block}.ex .tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--tl);color:var(--teal);white-space:nowrap}
+.ex.done{opacity:.6}.ex.done .ic{background:var(--ok);color:#fff}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.note li{margin:4px 0}
+#panel{position:fixed;inset:0;background:var(--bg);overflow-y:auto;display:none;z-index:5}
+#panel.open{display:block}
+.bar{display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.bar h3{margin:0;font-size:18px;flex:1}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--teal);color:#fff;font:600 16px inherit;font-family:inherit;cursor:pointer}
+.btn.sec{background:var(--tl);color:var(--teal)}.btn.acc{background:var(--acc)}
+.stage{max-width:720px;margin:0 auto;padding:16px max(4vw,12px) 40px}
+.ring{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:10px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.phase{font-size:clamp(30px,9vw,46px);font-weight:800;line-height:1.1}
+.num{font-size:22px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.how{font-size:15px}.how li{margin:5px 0}
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:70vh;margin:0 auto}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.fb{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:12px;background:#000a;color:#fff;font-weight:700;font-size:18px;text-align:center}
+.fb.ok{background:#1d9a5bdd}.fb.bad{background:#d64535dd}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stats b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.q .row{justify-content:flex-start;margin:8px 0 0}
+.q button{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit}
+.q button.y{background:var(--ok);color:#fff;border-color:var(--ok)}.q button.n{background:var(--bad);color:#fff;border-color:var(--bad)}
+.verdict{padding:14px;border-radius:12px;font-weight:600;margin-top:10px}
+.verdict.ok{background:#1d9a5b22;color:var(--ok)}.verdict.bad{background:#d6453522;color:var(--bad)}
+.warn{background:#ff6b4a22;border-radius:12px;padding:12px;font-size:15px}
+label.sw{display:flex;align-items:center;gap:8px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+<h1>盆底与核心训练教练</h1>
+<div class="mut">12 周计划 · 语音带练 · 摄像头动作纠错</div>
+<div class="weeks" id="weeks"></div>
+</div></header>
+
+<main class="band">
+<div class="mut" id="phaseName"></div>
+<div id="list"></div>
+
+<h2>关于“做得对不对”</h2>
+<div class="note"><ul>
+<li><b>平板支撑、仰卧抬腿、深蹲、臀桥</b>：用摄像头实时识别骨架，判断姿势并只在姿势正确时计时 / 计数。手机横放或竖放在侧面 2–3 米，拍到全身侧面效果最好。</li>
+<li><b>凯格尔 / 反向凯格尔</b>：这是体内肌肉，摄像头看不见，任何手机 App 都无法真正检测。这里用语音节拍带你练，练完做一组自检题判断方法是否正确。想要客观测量，可以找盆底康复科做生物反馈训练。</li>
+<li class="webonly">摄像头在聊天里的预览框中会被禁用。要用纠错功能，请用手机浏览器（Safari / Chrome）直接打开这个网页文件。</li>
+</ul></div>
+
+<h2>12 周后能现实期待什么</h2>
+<div class="note"><ul>
+<li><b>目标是“能控制”，不是“越久越好”。</b>研究里的早泄患者（原来不到 1 分钟）做完 12 周盆底康复，大多数人获得了对射精的控制，平均时间提高到约 2.5 分钟，而且这是在医院有生物反馈和专业指导的情况下。</li>
+<li>普通男性的平均时间大约 5–6 分钟，2–10 分钟都很常见，双方满意比时长更重要。</li>
+<li>盆底训练有助于控制感和勃起质量，但不能保证“硬度全程如铁”，也不会让不应期缩短到 1–3 分钟。</li>
+</ul></div>
+
+<h2>原文说法 → 更正</h2>
+<div class="note"><ul>
+<li><b>“12 周后随意控制在 10–60 分钟”“99% 的人能做到”</b> → 没有任何研究支持；这些数字是编的。</li>
+<li><b>“凯格尔收紧 30–60 秒”</b> → 常规方案单次保持不超过 10 秒，靠次数和组数进步。本 App 已改。</li>
+<li><b>“像大便一样用力向下推 10 秒”</b> → 反向凯格尔是温和放松、下沉，用力憋会增加腹压。本 App 已改。</li>
+<li><b>“上厕所时中断尿流来练”</b> → 只能用来找到这块肌肉，不要排尿时反复练。</li>
+<li><b>“每天吃锌片 + 维生素 E 再提升 30%”</b> → 没有可靠证据能延时；不缺锌就不需要补，长期过量补锌反而有害。</li>
+<li><b>“每周前列腺按摩降低敏感度”</b> → 没有证据，自行操作可能损伤或引起感染，不建议。</li>
+<li><b>“酒是早泄头号杀手”</b> → 戒烟、少喝酒对勃起和整体健康有益，但早泄的主要因素是射精反射敏感、焦虑等，不是酒。</li>
+<li><b>可以保留的</b>：盆底肌训练、核心训练、有氧运动、减少焦虑（冥想、放慢节奏）都有道理。医学上用于延时的行为方法是“停-动法”和“挤压法”，最好在医生或性治疗师指导下与伴侣一起练。</li>
+</ul></div>
+
+<h2>什么时候该看医生</h2>
+<div class="note"><ul>
+<li>几乎每次都在 1 分钟内射精，或为此长期困扰、影响感情，这是可以治疗的问题。泌尿科、男科可以提供盆底康复、处方药物或局部用药，效果比自己硬练更确定。</li>
+<li>训练中出现盆腔、会阴疼痛或排尿困难，立刻停练并就医。</li>
+</ul></div>
+</main>
+
+<section id="panel" aria-modal="true" role="dialog">
+<div class="bar"><h3 id="pTitle"></h3><button class="btn sec" id="close">关闭</button></div>
+<div class="stage" id="stage"></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- exercise library ---------- */
+const EX={
+ kq:{n:'快速凯格尔',ic:'快',type:'pulse',sets:3,reps:30,on:1,off:1,on_l:'收紧',off_l:'放松',
+  how:['躺或坐，正常呼吸，不要憋气','收紧会阴（像憋住尿和屁），感觉阴囊和阴茎根部微微上提','1 秒收紧，1 秒完全放松','臀部、大腿、肚子都保持放松'],chk:'k'},
+ kl:{n:'凯格尔长收缩',ic:'长',type:'pulse',sets:3,reps:15,on:10,off:5,on_l:'收紧保持',off_l:'放松',
+  how:['收紧后保持，用鼻子平稳呼吸','力度大约 6–7 成即可，不用拼尽全力','放松时要彻底放松，放松和收紧一样重要'],chk:'k'},
+ kl2:{n:'凯格尔耐力组',ic:'耐',type:'pulse',sets:3,reps:12,on:10,off:10,on_l:'收紧保持',off_l:'放松',
+  how:['单次保持上限 10 秒，放松时间和收紧一样长','靠增加组数和次数进步，不靠一次憋 30–60 秒：保持太久肌肉会疲劳、代偿，反而让盆底过度紧张','中途肌肉明显抖动或松掉就提前放松，全程正常呼吸'],chk:'k'},
+ wave:{n:'波浪式收缩',ic:'波',type:'pulse',sets:4,reps:25,on:2,off:2,on_l:'由后向前收',off_l:'由前向后放',
+  how:['收：先收肛门，再收会阴中段，最后收阴茎根部','放：反方向依次放松','每天合计 100 次（4 组 × 25）'],chk:'k'},
+ rk:{n:'反向凯格尔',ic:'反',type:'pulse',sets:3,reps:10,on:5,off:5,on_l:'吸气·放松下沉',off_l:'呼气·回到自然',
+  how:['吸气时让会阴像气球一样轻轻向下舒展','是“放开”的感觉，不是使劲往下憋，不要用腹压','每次约 5 秒，轻柔为主，下沉时吸气'],chk:'r'},
+ plank:{n:'平板支撑',ic:'板',type:'cam',mode:'hold',pose:'plank',sets:3,target:45,
+  how:['手肘在肩膀正下方，身体从头到脚踝一条直线','手机放在身体侧面，拍到全身侧面','只有姿势正确时才计时；目标时间可在下方调整']},
+ leg:{n:'仰卧抬腿悬空',ic:'腿',type:'cam',mode:'hold',pose:'leg',sets:3,target:20,
+  how:['仰卧，双腿伸直并拢，抬离地面约 20–45 度后静止','腰背贴住地面，不要拱起','侧面拍摄，拍到头到脚']},
+ squat:{n:'深蹲',ic:'蹲',type:'cam',mode:'reps',pose:'squat',sets:3,target:15,
+  how:['双脚与肩同宽，屈髋屈膝向下坐','蹲到大腿接近水平再站起，上身不要过度前倒','侧面拍摄，每个合格动作自动计数']},
+ bridge:{n:'臀桥',ic:'桥',type:'cam',mode:'hold',pose:'bridge',sets:3,target:30,
+  how:['仰卧屈膝，双脚踩地，用臀部把髋顶起','肩—髋—膝成一条直线，不要过度挺腰','侧面拍摄，姿势到位才计时']},
+ run:{n:'有氧跑步 / 跳绳 30 分钟',ic:'跑',type:'manual',how:['每周 3 次，完成后点“完成”打卡即可']}
+};
+const PHASES=[
+ {w:[1,4],name:'第 1–4 周 · 打底：建立肌肉感知',ex:['kq','kl','rk','plank','leg']},
+ {w:[5,8],name:'第 5–8 周 · 进阶：耐力与控制',ex:['kq','kl2','wave','rk','plank','leg','squat','bridge']},
+ {w:[9,12],name:'第 9–12 周 · 巩固：保持强度并加入有氧',ex:['kq','kl2','wave','rk','plank','squat','bridge','run']}
+];
+const CHK={
+ k:['臀部和大腿没有跟着用力','整个过程没有憋气','肚子没有明显鼓起或用力收紧','收紧时能感到阴囊 / 阴茎根部轻微上提','每次放松都能完全放松下来'],
+ r:['是轻柔的“放开、下沉”，而不是像便秘那样用力','没有憋气，下沉时在吸气','没有任何疼痛或不适','能感到会阴处在舒展、变松']
+};
+const TIPS={k:['用手摸臀部，确认它是软的；用力了就降低力度','边数数边做，能说话就说明没憋气','手放肚子上，肚子不应该硬起来','还找不到感觉：照镜子看，收紧时阴茎根部应轻微上抬','放松不彻底会让盆底更紧张，多做几次反向凯格尔'],
+ r:['把力度降到“只是想象放开”的程度','改成吸气时下沉、呼气时回到自然','有疼痛立刻停，咨询医生','想象坐在马桶上准备排尿前那一下的放松感']};
+
+/* ---------- plan list ---------- */
+let week=store.get('wk',1);
+const today=new Date();const dKey=`${today.getFullYear()}-${today.getMonth()+1}-${today.getDate()}`;
+let done=store.get('done_'+dKey,{});
+const phaseOf=w=>PHASES.find(p=>w>=p.w[0]&&w<=p.w[1]);
+function renderWeeks(){$('#weeks').innerHTML=Array.from({length:12},(_,i)=>`<button class="${i+1===week?'on':''}" data-w="${i+1}" aria-label="第${i+1}周">${i+1}</button>`).join('')}
+function renderList(){
+ const p=phaseOf(week);$('#phaseName').textContent=`第 ${week} 周 · ${p.name.split('·')[1].trim()} · 今日完成 ${p.ex.filter(k=>done[k]).length}/${p.ex.length}`;
+ $('#list').innerHTML=p.ex.map(k=>{const e=EX[k];const d=e.type==='pulse'?`${e.sets} 组 × ${e.reps} 次`:e.type==='cam'?(e.mode==='reps'?`${e.sets} 组 × ${e.target} 次`:`${e.sets} 组 × ${e.target} 秒`):'每周 3 次';
+  const t=e.type==='cam'?'摄像头纠错':e.type==='pulse'?'语音带练+自检':'打卡';
+  return `<button class="ex ${done[k]?'done':''}" data-k="${k}"><span class="ic">${done[k]?'✓':e.ic}</span><span><b>${e.n}</b><span class="mut">${d}</span></span><span class="tag">${t}</span></button>`}).join('');
+}
+$('#weeks').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;week=+b.dataset.w;store.set('wk',week);renderWeeks();renderList()});
+$('#list').addEventListener('click',ev=>{const b=ev.target.closest('.ex');if(b)open(b.dataset.k)});
+function markDone(k){done[k]=1;store.set('done_'+dKey,done);renderList()}
+
+/* ---------- audio ---------- */
+let ac=null,voice=store.get('voice',true);
+function beep(f,ms=180){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+ms/1000);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+const APP=window.AndroidApp;
+function hush(){try{APP?APP.stopSpeak():speechSynthesis.cancel()}catch(e){}}
+function say(t){if(!voice)return;if(APP){try{APP.speak(t)}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
+function buzz(ms){try{APP?APP.vibrate(ms):navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ---------- panel ---------- */
+let cur=null,stopFn=null;
+function open(k){cur=k;const e=EX[k];$('#pTitle').textContent=e.n;$('#panel').classList.add('open');document.body.style.overflow='hidden';
+ if(e.type==='pulse')pulseUI(e);else if(e.type==='cam')camUI(e);else manualUI(e)}
+function close(){stopFn&&stopFn();stopFn=null;$('#panel').classList.remove('open');document.body.style.overflow=''}
+$('#close').addEventListener('click',close);
+const howHTML=e=>`<ol class="how">${e.how.map(h=>`<li>${h}</li>`).join('')}</ol>`;
+
+function manualUI(e){$('#stage').innerHTML=howHTML(e)+`<div class="row"><button class="btn" id="ok">完成</button></div>`;$('#ok').onclick=()=>{markDone(cur);close()}}
+
+/* ---------- pulse (Kegel) trainer ---------- */
+function pulseUI(e){
+ const R=140,C=2*Math.PI*R;
+ $('#stage').innerHTML=`${howHTML(e)}
+ <div class="ring"><svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="${R}" fill="none" stroke="var(--tl)" stroke-width="18"/><circle id="arc" cx="160" cy="160" r="${R}" fill="none" stroke="var(--teal)" stroke-width="18" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+ <div class="c"><div class="phase" id="ph">准备</div><div class="num" id="cnt">第 1 组 · 0/${e.reps}</div><div class="num" id="sec"></div></div></div>
+ <div class="row"><button class="btn" id="go">开始</button><button class="btn sec" id="pause" disabled>暂停</button><button class="btn sec" id="skip">直接自检</button></div>
+ <label class="sw"><input type="checkbox" id="vc" ${voice?'checked':''}> 语音提示（可闭眼跟练）</label>
+ <div id="chk"></div>`;
+ $('#vc').onchange=ev=>{voice=ev.target.checked;store.set('voice',voice)};
+ const seq=[];for(let s=1;s<=e.sets;s++){seq.push({l:'准备',d:3,s,r:0,k:'p'});for(let r=1;r<=e.reps;r++){seq.push({l:e.on_l,d:e.on,s,r,k:'on'});seq.push({l:e.off_l,d:e.off,s,r,k:'off'})}if(s<e.sets)seq.push({l:'组间休息',d:30,s,r:e.reps,k:'rest'})}
+ let i=-1,t0=0,left=0,timer=null,paused=false;
+ const arc=$('#arc');
+ function next(){i++;if(i>=seq.length){finish();return}const p=seq[i];left=p.d;t0=performance.now();$('#ph').textContent=p.l;$('#ph').style.color=p.k==='on'?'var(--acc)':'';arc.style.stroke=p.k==='on'?'var(--acc)':'var(--teal)';
+  $('#cnt').textContent=`第 ${p.s}/${e.sets} 组 · ${p.r}/${e.reps}`;
+  if(p.k==='on'){beep(880);buzz(80);if(p.d>=2)say(p.l)}else if(p.k==='off'){beep(440);if(p.d>=2)say(p.l)}else if(p.k==='rest')say('休息三十秒')}
+ function tick(){if(paused)return;const p=seq[i];const el=(performance.now()-t0)/1000;const f=Math.min(1,el/p.d);arc.setAttribute('stroke-dashoffset',C*(1-f));$('#sec').textContent=p.d>=2?Math.ceil(p.d-el)+' 秒':'';if(el>=p.d)next()}
+ function finish(){clearInterval(timer);timer=null;$('#ph').textContent='完成';say('完成，做一下自检');beep(660,400);checkUI(e.chk)}
+ $('#go').onclick=()=>{beep(1,1);if(timer)return;i=-1;next();timer=setInterval(tick,50);$('#pause').disabled=false;$('#go').textContent='重新开始';$('#go').onclick=()=>{clearInterval(timer);timer=null;pulseUI(e)}};
+ $('#pause').onclick=()=>{paused=!paused;if(paused){left=seq[i].d-(performance.now()-t0)/1000;$('#pause').textContent='继续'}else{t0=performance.now()-(seq[i].d-left)*1000;$('#pause').textContent='暂停'}};
+ $('#skip').onclick=()=>{clearInterval(timer);timer=null;checkUI(e.chk)};
+ stopFn=()=>{clearInterval(timer);hush()};
+}
+function checkUI(type){
+ const qs=CHK[type];const ans={};
+ $('#chk').innerHTML=`<h2>动作自检</h2><p class="mut">如实回答，判断你刚才的做法对不对。</p>`+qs.map((q,j)=>`<div class="q"><div>${q}</div><div class="row"><button data-j="${j}" data-v="1">是</button><button data-j="${j}" data-v="0">否</button></div></div>`).join('')+`<div id="vd"></div>`;
+ $('#chk').scrollIntoView({behavior:'smooth'});
+ $('#chk').onclick=ev=>{const b=ev.target.closest('button[data-j]');if(!b)return;ans[b.dataset.j]=+b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.className='');b.className=+b.dataset.v?'y':'n';
+  if(Object.keys(ans).length<qs.length)return;
+  const bad=qs.map((_,j)=>j).filter(j=>!ans[j]);
+  if(!bad.length){$('#vd').innerHTML=`<div class="verdict ok">方法正确 ✓ 已记录今日完成。</div>`;markDone(cur)}
+  else $('#vd').innerHTML=`<div class="verdict bad">有 ${bad.length} 处需要纠正：<ul>${bad.map(j=>`<li>${TIPS[type][j]}</li>`).join('')}</ul>纠正后再练一组。</div>`}
+}
+
+/* ---------- camera pose trainer ---------- */
+let landmarker=null;
+async function loadPose(msg){
+ if(landmarker)return landmarker;
+ msg('正在加载动作识别模型（约 6 MB）…');
+ const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+ const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+ const opts=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1});
+ try{landmarker=await v.PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){landmarker=await v.PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+ return landmarker;
+}
+const ang=(a,b,c)=>{const x1=a.x-b.x,y1=a.y-b.y,x2=c.x-b.x,y2=c.y-b.y;const d=Math.acos(Math.max(-1,Math.min(1,(x1*x2+y1*y2)/(Math.hypot(x1,y1)*Math.hypot(x2,y2)||1))));return d*180/Math.PI};
+/* signed distance of p from line a->c, positive = p is ABOVE the line on screen */
+const offLine=(a,p,c)=>{const t=((p.x-a.x)*(c.x-a.x)+(p.y-a.y)*(c.y-a.y))/((c.x-a.x)**2+(c.y-a.y)**2||1);const ly=a.y+t*(c.y-a.y);return (ly-p.y)/(Math.hypot(c.x-a.x,c.y-a.y)||1)};
+function side(L){const l=[11,23,25,27].reduce((s,i)=>s+(L[i].visibility||0),0),r=[12,24,26,28].reduce((s,i)=>s+(L[i].visibility||0),0);const o=l>=r?0:1;return{sh:L[11+o],hip:L[23+o],kn:L[25+o],an:L[27+o],vis:Math.max(l,r)/4}}
+const horiz=(a,b)=>Math.abs(a.y-b.y)<Math.abs(a.x-b.x)*0.6;
+
+/* each judge returns {ok, msg, val} */
+const JUDGE={
+ plank(P){const body=ang(P.sh,P.hip,P.an),o=offLine(P.sh,P.hip,P.an);
+  if(!horiz(P.sh,P.an))return{ok:false,msg:'请进入平板支撑姿势（侧面对着手机）',val:body};
+  if(body<165)return{ok:false,msg:o>0?'臀部太高，往下放成一条直线':'塌腰了！收紧腹部和臀部，把髋抬起来',val:body};
+  return{ok:true,msg:'姿势正确，保持呼吸',val:body}},
+ leg(P){const knee=ang(P.hip,P.kn,P.an),hipA=ang(P.sh,P.hip,P.kn);
+  if(!horiz(P.sh,P.hip))return{ok:false,msg:'请仰卧，侧面对着手机',val:hipA};
+  if(knee<155)return{ok:false,msg:'膝盖伸直',val:hipA};
+  const lift=180-hipA;
+  if(lift<15)return{ok:false,msg:'腿再抬高一点，离开地面',val:lift};
+  if(lift>60)return{ok:false,msg:'腿抬太高了，放低到 20–45 度更练核心',val:lift};
+  return{ok:true,msg:'很好，腰贴地，保持',val:lift}},
+ bridge(P){const hipA=ang(P.sh,P.hip,P.kn),knee=ang(P.hip,P.kn,P.an),o=offLine(P.sh,P.hip,P.kn);
+  if(knee>140)return{ok:false,msg:'屈膝，双脚踩地靠近臀部',val:hipA};
+  if(hipA<155)return{ok:false,msg:'臀部再往上顶！',val:hipA};
+  if(o>0.08)return{ok:false,msg:'顶过头了，别过度挺腰',val:hipA};
+  return{ok:true,msg:'到位！夹紧臀部保持',val:hipA}}
+};
+function camUI(e){
+ let target=store.get('tg_'+cur,e.target);
+ $('#stage').innerHTML=`${howHTML(e)}
+ <div class="cam"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="fb" id="fb">点击下方“开启摄像头”</div></div>
+ <div class="stats"><div><span class="mut">组</span><b id="sSet">1/${e.sets}</b></div><div><span class="mut">${e.mode==='reps'?'合格次数':'有效时间'}</span><b id="sVal">0</b></div><div><span class="mut">${e.mode==='reps'?'膝角':'角度'}</span><b id="sAng">–</b></div></div>
+ <div class="row"><button class="btn" id="start">开启摄像头</button><button class="btn sec" id="flip">切换前/后摄</button></div>
+ <div class="row"><label class="sw">目标 <input id="tg" type="number" min="5" max="600" value="${target}" style="width:80px;height:40px;font-size:16px"> ${e.mode==='reps'?'次/组':'秒/组'}</label></div>
+ <div id="err"></div>`;
+ $('#tg').onchange=ev=>{target=Math.max(5,+ev.target.value||e.target);store.set('tg_'+cur,target)};
+ const vid=$('#vid'),cv=$('#cv'),cx=cv.getContext('2d'),fb=$('#fb');
+ let stream=null,raf=0,facing='user',set=1,val=0,lastT=0,sm=null,state='up',minK=180,rest=0,errs={};
+ const msg=(t,c='')=>{fb.textContent=t;fb.className='fb '+c};
+ async function startCam(){
+  $('#err').innerHTML='';
+  try{await loadPose(msg)}catch(x){$('#err').innerHTML=`<div class="warn">动作识别模型加载失败（需要联网）。请检查网络后重试。</div>`;msg('加载失败','bad');return}
+  try{stream&&stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:640}},audio:false});vid.srcObject=stream;await vid.play()}
+  catch(x){$('#err').innerHTML=`<div class="warn">无法打开摄像头。如果你是在 Claude 聊天预览里看到这个页面，那里会禁用摄像头——请把网页文件用手机浏览器打开，并允许摄像头权限。</div>`;msg('摄像头不可用','bad');return}
+  msg('退后，让全身侧面进入画面');lastT=performance.now();loop();
+ }
+ function draw(L){cv.width=vid.videoWidth;cv.height=vid.videoHeight;cx.clearRect(0,0,cv.width,cv.height);
+  const W=cv.width,H=cv.height,pairs=[[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,13],[13,15],[12,14],[14,16],[27,31],[28,32]];
+  cx.lineWidth=Math.max(3,W/160);cx.strokeStyle='#5ee0d2';pairs.forEach(([a,b])=>{if(L[a].visibility>.4&&L[b].visibility>.4){cx.beginPath();cx.moveTo(L[a].x*W,L[a].y*H);cx.lineTo(L[b].x*W,L[b].y*H);cx.stroke()}});
+  cx.fillStyle='#ff6b4a';[11,12,23,24,25,26,27,28].forEach(i=>{if(L[i].visibility>.4){cx.beginPath();cx.arc(L[i].x*W,L[i].y*H,W/90,0,7);cx.fill()}})}
+ function loop(){raf=requestAnimationFrame(loop);if(vid.readyState<2)return;
+  const now=performance.now(),dt=(now-lastT)/1000;lastT=now;
+  if(rest>0){rest-=dt;msg(`组间休息 ${Math.ceil(rest)} 秒`);if(rest<=0){beep(880);say('开始');}return}
+  const r=landmarker.detectForVideo(vid,now);const L=r.landmarks&&r.landmarks[0];
+  if(!L){cx.clearRect(0,0,cv.width,cv.height);msg('没有检测到人，请退后让全身入镜','bad');return}
+  draw(L);const P=side(L);if(P.vis<0.5){msg('身体没拍全，调整手机位置拍到头到脚','bad');return}
+  if(e.mode==='hold'){const j=JUDGE[e.pose](P);sm=sm==null?j.val:sm*.7+j.val*.3;$('#sAng').textContent=Math.round(sm)+'°';
+   if(j.ok){val+=dt;msg(j.msg,'ok')}else{msg(j.msg,'bad');if(!errs[j.msg]){errs[j.msg]=1;say(j.msg)}}
+   $('#sVal').textContent=Math.floor(val)+'s';if(val>=target)setDone()}
+  else squat(P);
+ }
+ function squat(P){const k=ang(P.hip,P.kn,P.an);sm=sm==null?k:sm*.6+k*.4;$('#sAng').textContent=Math.round(sm)+'°';
+  const torso=Math.abs(Math.atan2(P.sh.x-P.hip.x,P.hip.y-P.sh.y))*180/Math.PI;
+  if(state==='up'){if(sm<150){state='down';minK=sm;errs.lean=0}else msg('站直，准备下蹲')}
+  if(state==='down'){minK=Math.min(minK,sm);if(torso>50)errs.lean=1;
+   if(sm<150)msg(minK<=100?'够深了，站起来':'继续往下蹲',minK<=100?'ok':'');
+   else{state='up';
+    if(minK>100){msg('蹲得不够深，大腿要接近水平','bad');say('再蹲深一点');beep(220)}
+    else if(errs.lean){msg('上身前倒太多，挺胸，重心放脚跟','bad');say('挺胸');beep(220)}
+    else{val++;msg('合格 +1','ok');beep(880,120);$('#sVal').textContent=val;if(val>=target)setDone()}}}
+ }
+ function setDone(){beep(660,400);buzz(300);if(set>=e.sets){cancelAnimationFrame(raf);msg('全部完成！已记录','ok');say('全部完成');markDone(cur);return}
+  set++;val=0;errs={};$('#sSet').textContent=`${set}/${e.sets}`;$('#sVal').textContent='0';rest=30;say('这组完成，休息三十秒')}
+ $('#start').onclick=()=>{beep(1,1);startCam()};
+ $('#flip').onclick=()=>{facing=facing==='user'?'environment':'user';if(stream)startCam()};
+ stopFn=()=>{cancelAnimationFrame(raf);stream&&stream.getTracks().forEach(t=>t.stop());hush()};
+}
+
+window.appBack=()=>{if($('#panel').classList.contains('open')){close();return true}return false};
+window.appPause=()=>{if($('#panel').classList.contains('open'))close()};
+if(APP)document.querySelectorAll('.webonly').forEach(n=>n.remove());
+renderWeeks();renderList();
+}
+</script>
+</body>
+</html>
