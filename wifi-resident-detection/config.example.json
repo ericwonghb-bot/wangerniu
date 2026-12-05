@@ -1,0 +1,11 @@
+{
+  "subnet": "auto",
+  "scan_interval_seconds": 60,
+  "away_after_minutes": 10,
+  "state_file": "state.json",
+  "event_log": "events.csv",
+  "residents": [
+    { "name": "爸爸", "macs": ["aa:bb:cc:dd:ee:01"] },
+    { "name": "妈妈", "macs": ["aa:bb:cc:dd:ee:02", "aa:bb:cc:dd:ee:03"] }
+  ]
+}
