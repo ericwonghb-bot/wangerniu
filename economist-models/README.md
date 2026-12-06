@@ -1,6 +1,6 @@
 # 经济学人官方开源模型（转存）
 
-这里是《经济学人》（The Economist）在 GitHub 上以 **MIT 许可证**公开的数据和模型代码的副本，转存于 2026-12-05，共 11 个仓库（新冠相关的已按要求去除）。每个文件夹都保留了原仓库的许可证文件（LICENCE / LICENSE），版权归 The Economist 所有。这里只有数据和代码，没有杂志文章。
+这里是《经济学人》（The Economist）在 GitHub 上以 **MIT 许可证**公开的数据和模型代码的副本，转存于 2026-12-05，共 10 个仓库（新冠相关的已按要求去除）。每个文件夹都保留了原仓库的许可证文件（LICENCE / LICENSE），版权归 The Economist 所有。这里只有数据和代码，没有杂志文章。
 
 | 文件夹 | 内容 | 语言 | 原仓库（转存时的版本） |
 | --- | --- | --- | --- |
@@ -10,7 +10,6 @@
 | [2021-germany-election-model-PUBLIC](2021-germany-election-model-PUBLIC/) | 2021 年德国联邦议院选举预测模型 | R | [TheEconomist/2021-germany-election-model-PUBLIC](https://github.com/TheEconomist/2021-germany-election-model-PUBLIC) @ 89bf9b4 |
 | [graphic-detail-data](graphic-detail-data/) | “图表细节”（Graphic Detail）栏目背后的数据和代码 | | [TheEconomist/graphic-detail-data](https://github.com/TheEconomist/graphic-detail-data) @ af50af9 |
 | [oecd_regional_inequality](oecd_regional_inequality/) | OECD 国家地区不平等数据与分析 | | [TheEconomist/oecd_regional_inequality](https://github.com/TheEconomist/oecd_regional_inequality) @ 56d3641 |
-| [normalcy-index-data](normalcy-index-data/) | 疫情后“恢复正常指数”数据 | | [TheEconomist/normalcy-index-data](https://github.com/TheEconomist/normalcy-index-data) @ d3d8fc6 |
 | [fed_betting_markets](fed_betting_markets/) | 美联储主席去留的博彩市场追踪 | | [TheEconomist/fed_betting_markets](https://github.com/TheEconomist/fed_betting_markets) @ c78671a |
 | [the-economist-ukraine-war-dead-and-wounded-estimates](the-economist-ukraine-war-dead-and-wounded-estimates/) | 乌克兰战争伤亡估算（2022 年起） | | [TheEconomist/the-economist-ukraine-war-dead-and-wounded-estimates](https://github.com/TheEconomist/the-economist-ukraine-war-dead-and-wounded-estimates) @ e396a7f |
 | [Grim-Tallies](Grim-Tallies/) | 冲突死亡统计（“Grim Tallies”专题）的复现数据和代码 | | [TheEconomist/Grim-Tallies](https://github.com/TheEconomist/Grim-Tallies) @ 39ef9d9 |
