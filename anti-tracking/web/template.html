@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>防跟踪自查</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: calm, protective, plain-spoken; a friend who knows security
+   IDEA: a personal security sweep: radar first, then an inspector's checklist
+   PICTURE: a radar scope that sweeps and drops a dot for every tracker it hears
+   COLOUR and TYPE: deep plum field #2b1d3a, lavender support #d9d2e6, signal orange #ff5a36; Noto Sans SC
+   LAYOUT: one column for phones: radar band, then tabs: 追踪器 / 手机软件 / 留证求助 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#140f1b);--card:light-dark(#fff,#1e1728);--ink:light-dark(#1d1626,#ece6f4);--mut:light-dark(#625a6e,#a89fb6);--plum:#2b1d3a;--lav:light-dark(#e6e0ef,#2e2440);--acc:#ff5a36;--ok:light-dark(#18794e,#4cc38a);--line:light-dark(#e3dfe8,#30273d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--plum);color:#f3eef9}
+header .wrap{padding-block:clamp(22px,4vw,40px) 18px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.sub{color:#cbbfdc;margin:0;max-width:60ch}
+.scope{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-block:18px 26px}
+@media(min-width:620px){.scope{grid-template-columns:260px minmax(0,1fr);align-items:center}}
+.radar{width:min(70vw,260px);aspect-ratio:1;margin:0 auto;position:relative}
+.radar svg{width:100%;height:100%}
+.sweep{transform-origin:130px 130px;animation:spin 3.2s linear infinite;animation-play-state:paused}
+.on .sweep{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none}}
+.panel{display:grid;gap:10px}
+.status{font-size:17px;font-weight:700}
+.note{font-size:14px;color:#cbbfdc}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;font:700 16px inherit;font-family:inherit;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:var(--mut);font:700 16px inherit;font-family:inherit;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+section{padding-block:22px 36px}
+section[hidden]{display:none}
+h2{font-size:22px;line-height:1.2;margin:26px 0 10px}
+h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0}
+.card p{margin:.3em 0}
+.path{display:inline;background:var(--lav);border-radius:6px;padding:1px 6px;font-size:15px}
+.dev{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.dev:first-child{border-top:0}
+.dev b{font-size:16px}.dev small{color:var(--mut);font-size:13px;grid-column:1/-1}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--lav);white-space:nowrap;align-self:start}
+.tag.hot{background:var(--acc);color:#fff}
+.chk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk:first-of-type{border-top:0}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.chk span small{display:block;color:var(--mut);font-size:14px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 6px}
+.seg button{min-height:44px;padding:0 18px;border:0;background:none;color:var(--ink);font:600 16px inherit;font-family:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff}
+input[type=search]{width:100%;min-height:48px;font:16px inherit;font-family:inherit;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.hit{border-left:4px solid var(--acc)}
+.hit b{color:var(--acc)}
+.count{font-weight:700}
+.warn{background:light-dark(#fff1ec,#3a1f19);border:1px solid light-dark(#ffcbbd,#6b3326)}
+.mut{color:var(--mut);font-size:14px}
+ol,ul{padding-left:1.3em;margin:.4em 0}li{margin:.25em 0}
+a{color:inherit}
+footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>防跟踪自查</h1>
+<p class="sub">查一查身上有没有蓝牙追踪器、手机里有没有监控软件。所有检查都在你自己的手机上完成，不上传任何信息。</p>
+<div class="scope">
+ <div class="radar" id="radar"><svg viewBox="0 0 260 260" aria-hidden="true">
+  <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#4a3566"/><stop offset="1" stop-color="#1c1228"/></radialGradient>
+  <linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a36" stop-opacity="0"/><stop offset="1" stop-color="#ff5a36" stop-opacity=".55"/></linearGradient></defs>
+  <circle cx="130" cy="130" r="126" fill="url(#g)" stroke="#6d5690" stroke-width="2"/>
+  <g fill="none" stroke="#6d5690" stroke-width="1"><circle cx="130" cy="130" r="88"/><circle cx="130" cy="130" r="48"/><path d="M130 4v252M4 130h252"/></g>
+  <path class="sweep" d="M130 130L256 130A126 126 0 0 0 219 41Z" fill="url(#sw)"/>
+  <g id="dots"></g>
+  <circle cx="130" cy="130" r="6" fill="#f3eef9"/>
+ </svg></div>
+ <div class="panel">
+  <div class="status" id="status">蓝牙扫描未开始</div>
+  <div class="row"><button class="btn" id="scan">开始扫描</button><button class="btn ghost" id="moved" disabled>我换地方了</button></div>
+  <div class="note" id="scanNote">网页扫描只在安卓 Chrome 上可用，还需要开启一个实验功能，见下方说明。iPhone 请用系统自带的提醒。</div>
+ </div>
+</div>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+ <button role="tab" data-t="trk" aria-selected="true">追踪器</button>
+ <button role="tab" data-t="app" aria-selected="false">手机软件</button>
+ <button role="tab" data-t="sos" aria-selected="false">留证与求助</button>
+</div></nav>
+
+<main class="wrap">
+<section id="trk">
+ <h2>扫描到的追踪器</h2>
+ <div class="card" id="devs"><p class="mut">还没有扫描结果。扫描时请带着手机走动，每到一个新地方按“我换地方了”。别人的追踪器一般只出现在一个地方，一直跟着你的才可疑。</p></div>
+
+ <h2>先用手机自带的提醒</h2>
+ <div class="card"><p><b>iPhone</b>（iOS 14.5 及以上）：有陌生 AirTag 一直跟着你时，系统会自动弹出“发现 AirTag 跟随你”。也可以手动查：打开 <span class="path">查找 → 物品 → 识别找到的物品</span>。</p></div>
+ <div class="card"><p><b>安卓</b>（Android 6.0 及以上，大部分有谷歌服务的手机）：<span class="path">设置 → 安全与紧急情况 → 未知追踪器提醒 → 立即扫描</span>。国产手机没有这一项时，可以装开源 App <a href="https://github.com/seemoo-lab/AirGuard">AirGuard</a>。</p></div>
+
+ <h2>让网页扫描生效（仅安卓 Chrome）</h2>
+ <div class="card"><ol>
+  <li>用安卓手机的 Chrome 打开这个网页文件（不能在聊天窗口或其他 App 里打开）。</li>
+  <li>在地址栏输入 <span class="path">chrome://flags/#enable-experimental-web-platform-features</span>，改成 Enabled，重启 Chrome。</li>
+  <li>回到本页点“开始扫描”，允许使用蓝牙。</li>
+ </ol><p class="mut">能识别：苹果 Find My（AirTag 等）、三星 SmartTag、Tile、Chipolo、谷歌 Find My 追踪器。关机、没电或用 GPS + 4G 的定位器扫不到。</p></div>
+
+ <h2>动手检查一遍</h2>
+ <div class="card" id="phys"></div>
+</section>
+
+<section id="app" hidden>
+ <h2>查一个可疑应用</h2>
+ <input type="search" id="q" placeholder="输入应用名或包名，比如 mSpy、com.xxx" aria-label="应用名或包名">
+ <p class="mut" id="iocInfo"></p>
+ <div id="res"></div>
+
+ <h2>逐项检查手机设置</h2>
+ <div class="seg" role="group" aria-label="手机系统"><button data-os="android" aria-pressed="true">安卓</button><button data-os="ios" aria-pressed="false">iPhone</button></div>
+ <p class="mut">发现问题就勾上。勾上的项目越多，越需要重视。</p>
+ <div class="card" id="steps"></div>
+ <div class="card" id="verdict"></div>
+</section>
+
+<section id="sos" hidden>
+ <h2>如果发现被跟踪</h2>
+ <div class="card warn"><p><b>先别急着拆掉、卸载或质问对方。</b>对方可能会察觉，局面可能变得更危险，证据也会丢失。</p></div>
+ <div class="card"><ol>
+  <li><b>留证据</b>：给追踪器拍照（拍下位置和包装），给可疑应用、权限页面截图，记下发现的时间和地点。</li>
+  <li><b>换一部安全的手机联系人</b>：用朋友的手机或新手机联系，不要用可能被监控的那部。</li>
+  <li><b>报警</b>：带上照片和截图。中国大陆 <b>110</b>，美国 <b>911</b>，欧洲 <b>112</b>。</li>
+  <li><b>找专业帮助</b>：中国大陆妇女维权热线 <b>12338</b>；遇到家庭暴力可以申请人身安全保护令。</li>
+  <li><b>之后再清理</b>：在安全的情况下，修改所有账号密码（先改邮箱和 Apple ID / 谷歌账号），开启两步验证，必要时把手机恢复出厂设置。</li>
+ </ol></div>
+ <h2>平时的防护</h2>
+ <div class="card"><ul>
+  <li>手机设锁屏密码，不让别人知道，不录别人的指纹或面容。</li>
+  <li>只从官方应用商店装 App，关闭“允许安装未知来源应用”。</li>
+  <li>定期查看：位置共享给了谁、账号登录了哪些设备。</li>
+ </ul></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+跟踪软件名单来自 <a href="https://github.com/AssoEchap/stalkerware-indicators">AssoEchap/stalkerware-indicators</a>（CC BY 4.0），只包含已知软件，查不到不代表一定安全。本页是开源项目 wangerniu / anti-tracking 的一部分，检查结果只保存在本机浏览器里。
+</div></footer>
+
+<script>
+{
+const IOC=/*IOC*/[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- tabs ---------- */
+function show(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==t)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.dataset.t)});
+
+/* ---------- checklists ---------- */
+const PHYS=[['包和背包','夹层、底部、内衬缝线处、拉链口袋'],['外套和衣服','口袋、帽子夹层、衣服衬里'],['钥匙串和随身小物','钥匙扣、卡套、充电宝、耳机盒'],['汽车','座椅下面、后备箱、备胎槽、保险杠内侧、车轮拱、OBD 接口'],['别人送的东西','玩偶、相框、礼品盒里的硬币大小物体'],['电动车和自行车','车座下、车筐、电池仓']];
+const STEPS={android:[
+ ['有不认识的应用','设置 → 应用 → 查看全部应用。注意名字像“系统服务”“Update”、却没有图标的应用。'],
+ ['有不认识的应用开了无障碍','设置 → 无障碍 →（已安装的服务 / 已下载的应用）。监控软件最爱用这个权限读屏幕。'],
+ ['有不认识的设备管理应用','设置 → 安全 →（更多安全设置）→ 设备管理应用。开了这个就很难卸载。'],
+ ['有应用能读取所有通知','设置 → 应用 → 特殊应用权限 → 通知使用权。'],
+ ['开着“安装未知应用”','设置 → 应用 → 特殊应用权限 → 安装未知应用。除了你自己用的，都应关闭。'],
+ ['Play 保护机制报警或被关闭','Play 商店 → 头像 → Play 保护机制 → 扫描。国产手机用系统自带的“手机管家”病毒扫描。'],
+ ['电量、流量异常','设置 → 电池 / 流量使用，看有没有陌生应用一直在后台耗电、耗流量。'],
+ ['别人知道你的锁屏密码或拿过你的手机','安装监控软件通常需要拿到手机几分钟。']],
+ ios:[
+ ['安全检查里有陌生共享','iOS 16 及以上：设置 → 隐私与安全性 → 安全检查 → 管理共享与访问，看谁能看到你的位置、照片等。'],
+ ['有陌生的描述文件','设置 → 通用 → VPN 与设备管理。个人手机一般不应有描述文件。'],
+ ['Apple ID 登录了陌生设备','设置 → 顶部你的名字 → 往下看设备列表。'],
+ ['位置共享给了不该给的人','查找 App → 联系人；设置 → 隐私与安全性 → 定位服务 → 共享我的位置。'],
+ ['别人知道你的 Apple ID 密码','知道密码就能登录 iCloud 看照片、信息和位置，这是 iPhone 上最常见的被监控方式。'],
+ ['有越狱迹象','出现 Cydia、Sileo 等你没装过的应用。'],
+ ['别人知道你的锁屏密码或拿过你的手机','']]};
+const checked=store.get('at_checked',{});
+function renderList(el,key,items){el.innerHTML=items.map((it,i)=>{const id=key+i;return `<label class="chk"><input type="checkbox" data-k="${id}" ${checked[id]?'checked':''}><span><b>${esc(it[0])}</b>${it[1]?`<small>${esc(it[1])}</small>`:''}</span></label>`}).join('')}
+let os=store.get('at_os','android');
+function renderSteps(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===os));renderList($('#steps'),os,STEPS[os]);verdict()}
+function verdict(){const n=STEPS[os].filter((_,i)=>checked[os+i]).length;
+ $('#verdict').className='card'+(n?' warn':'');
+ $('#verdict').innerHTML=n===0?'<p>还没有勾选任何问题。全部看完都没问题，说明被装监控软件的可能性较小。</p>':`<p class="count">发现 ${n} 个问题。</p><p>${n>=3?'风险较高，建议按“留证与求助”里的步骤处理，先截图留证，再寻求帮助。':'请逐个确认是不是你自己装的、自己设置的。不确定的先截图，不要急着删除。'}</p>`}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;checked[k]=e.target.checked;store.set('at_checked',checked);verdict()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;os=b.dataset.os;store.set('at_os',os);renderSteps()});
+renderList($('#phys'),'p',PHYS);renderSteps();
+
+/* ---------- stalkerware lookup ---------- */
+$('#iocInfo').textContent=`名单收录 ${IOC.length} 款已知跟踪软件、${IOC.reduce((s,x)=>s+x[2].length,0)} 个包名。在“设置 → 应用”里看到的名字或包名都可以查。`;
+$('#q').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();
+ if(q.length<2){$('#res').innerHTML='';return}
+ const hits=IOC.filter(x=>x[0].toLowerCase().includes(q)||x[1].some(n=>n.toLowerCase().includes(q))||x[2].some(p=>p.toLowerCase().includes(q))).slice(0,20);
+ $('#res').innerHTML=hits.length?hits.map(x=>`<div class="card hit"><b>已知跟踪软件：${esc(x[0])}</b>${x[1].length?`<p class="mut">也叫：${esc(x[1].join('、'))}</p>`:''}${x[2].length?`<p class="mut">包名：${esc(x[2].slice(0,8).join('、'))}${x[2].length>8?' 等':''}</p>`:''}</div>`).join('')
+  :'<div class="card"><p>名单里没有找到。不在名单里不代表一定安全，请结合下面的检查项判断。</p></div>'});
+
+/* ---------- BLE tracker scan (same rules as tracker_scan.py) ---------- */
+const u16=u=>{u=u.toLowerCase();return u.length===36&&u.endsWith('-0000-1000-8000-00805f9b34fb')?u.slice(4,8):u};
+function classify(md,sd,uuids){
+ const a=md.get(0x004c);
+ if(a&&a.byteLength>=2&&a.getUint8(0)===0x12)return['苹果 Find My 设备（AirTag 等）',a.getUint8(1)===0x19];
+ const s=new Map([...sd].map(([k,v])=>[u16(k),v])),u=new Set(uuids.map(u16));
+ const has=k=>s.has(k)||u.has(k);
+ if(has('fd5a'))return['三星 SmartTag',true];
+ const g=s.get('feaa');if(g&&g.byteLength&&(g.getUint8(0)===0x40||g.getUint8(0)===0x41))return['谷歌 Find My 追踪器',g.getUint8(0)===0x41];
+ if(has('feed')||has('feec'))return['Tile 追踪器',true];
+ if(has('fe33')||has('fe65'))return['Chipolo 追踪器',true];
+ return null}
+const MIN_MIN=15,MIN_COUNT=3,devs=new Map();let place=1,scan=null,alerted=new Set();
+const following=d=>d.count>=MIN_COUNT&&(d.places.size>=2||(d.last-d.first)/60000>=MIN_MIN);
+const dist=r=>r>=-60?'很近（1 米内）':r>=-75?'较近（几米内）':'较远';
+function hashAng(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return h%360*Math.PI/180}
+function renderDevs(){const list=[...devs.values()].sort((a,b)=>following(b)-following(a)||b.count-a.count);
+ if(!list.length){$('#devs').innerHTML=`<p>当前地点 #${place}，附近还没发现追踪器。</p>`;$('#dots').innerHTML='';return}
+ $('#devs').innerHTML=list.map(d=>{const f=following(d),m=((d.last-d.first)/60000).toFixed(1);
+  return `<div class="dev"><b>${esc(d.kind)}</b><span class="tag${f?' hot':''}">${f?'可能在跟着你':d.sep?'离开主人':'在主人身边'}</span><small>已出现 ${m} 分钟 · ${d.count} 次 · ${d.places.size} 个地点 · 信号${dist(d.rssi)}</small></div>`}).join('');
+ $('#dots').innerHTML=list.map(d=>{const r=Math.min(118,Math.max(18,(-d.rssi-40)*2.2)),a=hashAng(d.id);return `<circle cx="${(130+r*Math.cos(a)).toFixed(1)}" cy="${(130+r*Math.sin(a)).toFixed(1)}" r="${following(d)?9:6}" fill="${following(d)?'#ff5a36':'#d9d2e6'}"/>`}).join('');
+ const hot=list.filter(following);
+ $('#status').textContent=hot.length?`注意：${hot.length} 个追踪器可能在跟着你`:`正在扫描 · 地点 #${place} · 发现 ${list.length} 个追踪器`;
+ for(const d of hot)if(!alerted.has(d.id)){alerted.add(d.id);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
+function onAdv(e){const r=classify(e.manufacturerData,e.serviceData,e.uuids||[]);if(!r)return;const now=Date.now(),id=e.device.id;
+ let d=devs.get(id);if(!d){d={id,kind:r[0],sep:r[1],first:now,last:now,count:0,places:new Set()};devs.set(id,d)}
+ d.last=now;d.count++;d.rssi=e.rssi;d.sep=d.sep||r[1];d.places.add(place)}
+$('#scan').addEventListener('click',async()=>{
+ if(scan){scan.stop();scan=null;$('#radar').classList.remove('on');$('#scan').textContent='开始扫描';$('#moved').disabled=true;$('#status').textContent='已暂停扫描';return}
+ if(!navigator.bluetooth||!navigator.bluetooth.requestLEScan){$('#status').textContent='这个浏览器不支持网页蓝牙扫描';$('#scanNote').textContent='需要安卓手机的 Chrome，并开启实验功能（见“让网页扫描生效”）。在聊天窗口或 iPhone 上无法扫描，请先用手机自带的提醒和下面的检查。';show('trk');return}
+ try{scan=await navigator.bluetooth.requestLEScan({acceptAllAdvertisements:true,keepRepeatedDevices:true});
+  navigator.bluetooth.addEventListener('advertisementreceived',onAdv);
+  $('#radar').classList.add('on');$('#scan').textContent='暂停扫描';$('#moved').disabled=false;renderDevs()}
+ catch(err){scan=null;$('#status').textContent='无法开始扫描';$('#scanNote').textContent='蓝牙权限被拒绝或蓝牙未打开：'+err.message}});
+$('#moved').addEventListener('click',()=>{place++;$('#status').textContent=`已记为新地点 #${place}`;renderDevs()});
+setInterval(()=>{if(scan)renderDevs()},5000);
+}
+</script>
+</body>
+</html>

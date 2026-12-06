@@ -6,6 +6,16 @@
 | --- | --- | --- |
 | `tracker_scan.py` | 身上、包里、车上有没有被放蓝牙追踪器（AirTag、三星 SmartTag、Tile、Chipolo、谷歌 Find My 追踪器） | 带蓝牙的电脑，`pip install bleak` |
 | `stalkerware_check.py` | 安卓手机有没有被偷偷装了监控 / 跟踪软件 | 电脑装好 ADB，手机开 USB 调试并用数据线连接 |
+| `web/index.html` | 手机网页版：蓝牙雷达扫描、跟踪软件名单查询、安卓 / iPhone 逐项自查、留证与求助 | 手机浏览器直接打开 |
+
+## 0. 手机网页版 `web/index.html`
+
+不用电脑，手机打开就能用，结果只保存在本机浏览器里：
+- **追踪器**：手机自带提醒的位置（iPhone“识别找到的物品”、安卓“未知追踪器提醒”），加上一份动手检查清单。在安卓 Chrome 上开启实验功能（`chrome://flags/#enable-experimental-web-platform-features`）后，还能用网页直接扫描蓝牙追踪器，判断规则和 `tracker_scan.py` 相同。iPhone 和其他浏览器不允许网页扫描蓝牙。
+- **手机软件**：输入应用名或包名，查是不是已知跟踪软件（149 款、618 个包名）；分安卓 / iPhone 逐项检查设置。
+- **留证与求助**：发现后先留证据、换安全手机联系、报警（110 / 911 / 112）、妇女维权热线 12338。
+
+更新名单：`pip install pyyaml && python web/build.py`，会从 `web/template.html` 重新生成 `web/index.html`。
 
 ## 1. 蓝牙追踪器扫描 `tracker_scan.py`
 
